@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentinela – Gestão e priorização de vulnerabilidades</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#EEF2F6; --surface:#FFFFFF; --ink:#14213D; --muted:#4A5873; --line:#D3DBE6;
+  --brand:#14213D; --accent:#1D4ED8; --accent-ink:#FFFFFF;
+  --crit:#B3261E; --crit-bg:#FBE9E7; --high:#9A4A06; --high-bg:#FDF0DC;
+  --med:#6B5B00; --med-bg:#FAF4CC; --low:#1E6B47; --low-bg:#E3F3EA;
+  --focus:#1D4ED8;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0E1626; --surface:#17223A; --ink:#E8EDF6; --muted:#A9B6CC; --line:#2C3A58;
+  --brand:#0A1120; --accent:#6C9BFF; --accent-ink:#0A1120;
+  --crit:#FF9A92; --crit-bg:#3A1A1A; --high:#FFC27A; --high-bg:#3A2A12;
+  --med:#EBDC7A; --med-bg:#363110; --low:#7FD6A6; --low-bg:#10301F; --focus:#9DBBFF;}
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;font-size:16px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button,select,input{font:inherit;color:inherit}
+header.top{background:var(--brand);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px}
+.logo svg{width:28px;height:28px}
+.top nav{display:flex;gap:4px;margin-left:auto}
+.top nav a{color:#C9D4E8;text-decoration:none;padding:8px 12px;border-radius:6px;font-weight:500}
+.top nav a[aria-current="page"]{background:rgba(255,255,255,.14);color:#fff}
+.top nav a:hover{color:#fff}
+main{max-width:1120px;margin:0 auto;padding:24px 20px 64px}
+h1{font-size:28px;line-height:1.2;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 20px;max-width:62ch}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.sum{background:var(--surface);border:1px solid var(--line);border-left-width:6px;padding:12px 14px;border-radius:6px}
+.sum b{display:block;font-size:28px;line-height:1.1}
+.sum span{color:var(--muted);font-size:14px}
+.sum.c{border-left-color:var(--crit)}.sum.h{border-left-color:var(--high)}.sum.m{border-left-color:#B8A100}.sum.l{border-left-color:var(--low)}
+.tools{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
+.field{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+.field select,.field input{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-height:44px;color:var(--ink)}
+.field input{min-width:240px}
+.btn{min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:600}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:hover{filter:brightness(.96)}
+.spacer{flex:1}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:14px;color:var(--muted);font-weight:600;background:color-mix(in srgb,var(--surface) 70%,var(--bg))}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:color-mix(in srgb,var(--surface) 85%,var(--accent) 15%)}
+td.title{font-weight:600}
+td.title small{display:block;font-weight:400;color:var(--muted)}
+.score{display:inline-flex;align-items:center;gap:8px;font-weight:700;min-width:96px}
+.bar{width:48px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:14px;font-weight:600}
+.t-crit{background:var(--crit-bg);color:var(--crit)}.t-high{background:var(--high-bg);color:var(--high)}
+.t-med{background:var(--med-bg);color:var(--med)}.t-low{background:var(--low-bg);color:var(--low)}
+.t-st{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.rowbtn{background:none;border:0;padding:0;text-align:left;font-weight:600;cursor:pointer;color:var(--ink)}
+.state{background:var(--surface);border:1px dashed var(--line);border-radius:6px;padding:40px 20px;text-align:center}
+.state h2{margin:0 0 6px;font-size:20px}
+.state p{margin:0 auto 16px;color:var(--muted);max-width:50ch}
+.skel{height:52px;border-radius:6px;background:linear-gradient(90deg,var(--line),var(--surface),var(--line));background-size:200% 100%;animation:sh 1.2s infinite;margin-bottom:8px}
+@keyframes sh{to{background-position:-200% 0}}
+.count{color:var(--muted);font-size:14px;margin:0 0 8px}
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(10,17,32,.55);display:none;z-index:20}
+.scrim.on{display:block}
+aside.drawer{position:fixed;top:0;right:0;height:100%;width:min(480px,100%);background:var(--surface);z-index:21;padding:24px;overflow:auto;transform:translateX(100%);transition:transform .2s;box-shadow:-8px 0 24px rgba(0,0,0,.2)}
+aside.drawer.on{transform:none}
+.drawer h2{margin:8px 0 4px;font-size:22px;line-height:1.25}
+.close{float:right}
+dl{display:grid;grid-template-columns:130px 1fr;gap:8px 12px;margin:16px 0}
+dt{color:var(--muted)}dd{margin:0;font-weight:500}
+.why{background:var(--bg);border-radius:6px;padding:12px 14px;margin:12px 0}
+.why h3{font-size:16px;margin:0 0 8px}
+.why ul{margin:0;padding-left:18px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+/* dialog */
+dialog{border:1px solid var(--line);border-radius:8px;padding:24px;max-width:440px;background:var(--surface);color:var(--ink)}
+dialog::backdrop{background:rgba(10,17,32,.6)}
+dialog h2{margin:0 0 8px;font-size:20px}
+dialog .actions{justify-content:flex-end}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--brand);color:#fff;padding:12px 18px;border-radius:6px;display:none;z-index:40;max-width:90%}
+#toast.on{display:block}
+.skip{position:absolute;left:-999px}
+.skip:focus{left:8px;top:8px;background:#fff;color:#000;padding:8px;z-index:50}
+@media (max-width:760px){
+  .summary{grid-template-columns:repeat(2,1fr)}
+  .top nav{margin-left:0;width:100%}
+  thead{position:absolute;left:-9999px}
+  table,tbody,tr,td{display:block;width:100%}
+  tr{border-bottom:1px solid var(--line);padding:8px 0}
+  td{border:0;padding:4px 14px}
+  .field input{min-width:0;width:100%}
+  .field{flex:1 1 140px}
+}
+@media (prefers-reduced-motion:reduce){.skel{animation:none}aside.drawer{transition:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+<header class="top">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 4 8v8c0 7 5 11 12 13 7-2 12-6 12-13V8L16 3Z" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><circle cx="16" cy="15" r="4" fill="#fff"/></svg>
+    Sentinela
+  </div>
+  <nav aria-label="Principal">
+    <a href="#" aria-current="page">Vulnerabilidades</a>
+    <a href="#" onclick="return false">Ativos</a>
+    <a href="#" onclick="return false">Relatórios</a>
+  </nav>
+</header>
+
+<main id="conteudo">
+  <h1>Vulnerabilidades por prioridade</h1>
+  <p class="sub">A lista começa pelo que deve ser corrigido primeiro. A prioridade combina gravidade, exposição na internet, criticidade do ativo e se há exploração ativa.</p>
+
+  <section class="summary" aria-label="Resumo por gravidade" id="summary"></section>
+
+  <div class="tools" role="search">
+    <label class="field">Buscar
+      <input id="q" type="search" placeholder="Nome, CVE ou ativo">
+    </label>
+    <label class="field">Gravidade
+      <select id="fSev"><option value="">Todas</option><option>Crítica</option><option>Alta</option><option>Média</option><option>Baixa</option></select>
+    </label>
+    <label class="field">Status
+      <select id="fSt"><option value="">Todos</option><option>Aberta</option><option>Em correção</option><option>Corrigida</option></select>
+    </label>
+    <button class="btn" id="clear" type="button">Limpar filtros</button>
+    <span class="spacer"></span>
+    <button class="btn" id="simErr" type="button" title="Só para demonstrar o estado de erro no protótipo">Simular erro de carregamento</button>
+  </div>
+
+  <p class="count" id="count" aria-live="polite"></p>
+  <div id="view"></div>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle" tabindex="-1"></aside>
+
+<dialog id="confirm" aria-labelledby="cTitle">
+  <h2 id="cTitle"></h2>
+  <p id="cText"></p>
+  <div class="actions">
+    <button class="btn" id="cNo" type="button">Cancelar</button>
+    <button class="btn primary" id="cYes" type="button"></button>
+  </div>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// Dados fictícios (a disciplina pede perfis e dados fictícios)
+const DATA=[
+ {id:1,nome:"Injeção de SQL no login",cve:"CVE-2026-1001",ativo:"portal-clientes",crit:"Alta",expo:true,expl:true,cvss:9.8,status:"Aberta",resp:"Equipe de Backend",desc:"O campo de usuário aceita comandos SQL, o que permite acessar dados sem autenticação.",fix:"Usar consultas parametrizadas e validar a entrada no servidor."},
+ {id:2,nome:"Biblioteca de logs com execução remota",cve:"CVE-2026-2044",ativo:"api-pagamentos",crit:"Alta",expo:true,expl:true,cvss:10,status:"Em correção",resp:"Equipe de Plataforma",desc:"Versão vulnerável da biblioteca de logs permite executar código a distância.",fix:"Atualizar para a versão 2.17.1 ou superior."},
+ {id:3,nome:"Painel administrativo sem MFA",cve:"CWE-308",ativo:"admin-interno",crit:"Alta",expo:false,expl:false,cvss:7.4,status:"Aberta",resp:"Equipe de Segurança",desc:"Contas administrativas entram só com senha.",fix:"Exigir verificação em duas etapas para todos os administradores."},
+ {id:4,nome:"Certificado TLS expira em 12 dias",cve:"CWE-298",ativo:"site-institucional",crit:"Média",expo:true,expl:false,cvss:5.3,status:"Aberta",resp:"Equipe de Infraestrutura",desc:"O certificado vence em breve e o navegador vai bloquear o acesso ao site.",fix:"Renovar o certificado e ativar a renovação automática."},
+ {id:5,nome:"Cabeçalhos de segurança ausentes",cve:"CWE-693",ativo:"site-institucional",crit:"Baixa",expo:true,expl:false,cvss:4.3,status:"Aberta",resp:"Equipe de Frontend",desc:"Faltam cabeçalhos como CSP e X-Frame-Options.",fix:"Configurar os cabeçalhos no servidor web."},
+ {id:6,nome:"Pasta de backup acessível sem senha",cve:"CWE-552",ativo:"servidor-arquivos",crit:"Média",expo:false,expl:false,cvss:6.5,status:"Aberta",resp:"Equipe de Infraestrutura",desc:"Compartilhamento de rede com cópias de segurança aberto para toda a rede interna.",fix:"Restringir o acesso por grupo e remover o acesso anônimo."},
+ {id:7,nome:"Versão antiga do PHP",cve:"CVE-2025-8890",ativo:"intranet-rh",crit:"Baixa",expo:false,expl:false,cvss:3.7,status:"Corrigida",resp:"Equipe de Backend",desc:"Versão sem suporte, com falhas de baixo impacto.",fix:"Migrar para a versão suportada mais recente."}
+];
+const $=s=>document.querySelector(s);
+function prio(v){
+  const p=[["Gravidade (CVSS "+v.cvss+")",Math.round(v.cvss*6)]];
+  if(v.expo)p.push(["Exposto na internet",20]);
+  if(v.expl)p.push(["Exploração ativa conhecida",15]);
+  if(v.crit==="Alta")p.push(["Ativo de alta criticidade",10]);else if(v.crit==="Média")p.push(["Ativo de média criticidade",5]);
+  const t=Math.min(100,p.reduce((a,b)=>a+b[1],0));return {t,p};
+}
+function sev(s){return s>=85?["Crítica","t-crit","var(--crit)"]:s>=65?["Alta","t-high","var(--high)"]:s>=40?["Média","t-med","#B8A100"]:["Baixa","t-low","var(--low)"]}
+DATA.forEach(v=>{v.score=prio(v).t;v.sev=sev(v.score)[0]});
+
+let loading=true,error=false,current=null,pending=null,lastFocus=null;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function filtered(){
+  const q=$("#q").value.trim().toLowerCase(),fs=$("#fSev").value,ft=$("#fSt").value;
+  return DATA.filter(v=>(!q||(v.nome+v.cve+v.ativo).toLowerCase().includes(q))&&(!fs||v.sev===fs)&&(!ft||v.status===ft)).sort((a,b)=>b.score-a.score);
+}
+function renderSummary(){
+  const open=DATA.filter(v=>v.status!=="Corrigida");
+  const n=k=>open.filter(v=>v.sev===k).length;
+  $("#summary").innerHTML=[["c","Crítica"],["h","Alta"],["m","Média"],["l","Baixa"]].map(([c,k])=>`<div class="sum ${c}"><b>${n(k)}</b><span>${k}${n(k)===1?"":"s"} em aberto</span></div>`).join("");
+}
+function render(){
+  const v=$("#view");
+  renderSummary();
+  if(loading){$("#count").textContent="Carregando vulnerabilidades…";v.innerHTML='<div aria-hidden="true"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>';return}
+  if(error){$("#count").textContent="";v.innerHTML=`<div class="state" role="alert"><h2>Não foi possível carregar as vulnerabilidades</h2><p>A conexão com o servidor falhou. Seus dados não foram alterados. Verifique a rede e tente de novo.</p><button class="btn primary" id="retry" type="button">Tentar novamente</button></div>`;$("#retry").onclick=()=>load(false);return}
+  const list=filtered();
+  $("#count").textContent=list.length+(list.length===1?" vulnerabilidade encontrada":" vulnerabilidades encontradas");
+  if(!list.length){v.innerHTML=`<div class="state"><h2>Nenhuma vulnerabilidade com esses filtros</h2><p>Remova algum filtro ou busque por outro termo para ver a lista completa.</p><button class="btn primary" id="clear2" type="button">Limpar filtros</button></div>`;$("#clear2").onclick=clearF;return}
+  v.innerHTML=`<table><caption class="skip">Vulnerabilidades ordenadas da maior para a menor prioridade</caption><thead><tr><th scope="col">Prioridade</th><th scope="col">Vulnerabilidade</th><th scope="col">Gravidade</th><th scope="col">Status</th></tr></thead><tbody>${list.map(x=>{const s=sev(x.score);return `<tr data-id="${x.id}"><td><span class="score">${x.score}<span class="bar" aria-hidden="true"><i style="width:${x.score}%;background:${s[2]}"></i></span></span></td><td class="title"><button class="rowbtn" type="button" data-open="${x.id}">${esc(x.nome)}</button><small>${esc(x.ativo)} · ${esc(x.cve)}</small></td><td><span class="tag ${s[1]}">${s[0]}</span></td><td><span class="tag t-st">${x.status}</span></td></tr>`}).join("")}</tbody></table>`;
+  v.querySelectorAll("tr[data-id]").forEach(r=>r.onclick=()=>openD(+r.dataset.id));
+  v.querySelectorAll("[data-open]").forEach(b=>b.onclick=e=>{e.stopPropagation();openD(+b.dataset.open)});
+}
+function load(first){
+  loading=true;error=false;render();
+  setTimeout(()=>{loading=false;error=!first&&window.__forceErr===true;if(error)window.__forceErr=false;render();if(!error&&!first)toast("Lista atualizada")},first?500:800);
+}
+function clearF(){$("#q").value="";$("#fSev").value="";$("#fSt").value="";render()}
+
+function openD(id){
+  const x=DATA.find(v=>v.id===id);current=x;lastFocus=document.activeElement;
+  const s=sev(x.score),p=prio(x);
+  $("#drawer").innerHTML=`<button class="btn close" id="dClose" type="button" aria-label="Fechar detalhes">Fechar</button>
+  <span class="tag ${s[1]}">${s[0]} · prioridade ${x.score}</span>
+  <h2 id="dTitle">${esc(x.nome)}</h2>
+  <p>${esc(x.desc)}</p>
+  <div class="why"><h3>Por que esta prioridade?</h3><ul>${p.p.map(a=>`<li>${a[0]}: +${a[1]}</li>`).join("")}</ul></div>
+  <dl><dt>Ativo</dt><dd>${esc(x.ativo)}</dd><dt>Identificador</dt><dd>${esc(x.cve)}</dd><dt>Responsável</dt><dd>${esc(x.resp)}</dd><dt>Status</dt><dd>${x.status}</dd><dt>Como corrigir</dt><dd>${esc(x.fix)}</dd></dl>
+  <div class="actions" id="dActions"></div>`;
+  const a=$("#dActions");
+  if(x.status==="Aberta")a.innerHTML=`<button class="btn primary" data-act="fix" type="button">Iniciar correção</button>`;
+  else if(x.status==="Em correção")a.innerHTML=`<button class="btn primary" data-act="done" type="button">Marcar como corrigida</button><button class="btn" data-act="reopen" type="button">Voltar para aberta</button>`;
+  else a.innerHTML=`<button class="btn" data-act="reopen" type="button">Reabrir</button>`;
+  a.querySelectorAll("button").forEach(b=>b.onclick=()=>ask(b.dataset.act));
+  $("#dClose").onclick=closeD;
+  $("#scrim").classList.add("on");$("#drawer").classList.add("on");$("#dClose").focus();
+}
+function closeD(){$("#scrim").classList.remove("on");$("#drawer").classList.remove("on");if(lastFocus)lastFocus.focus()}
+const ACT={fix:["Iniciar correção?","Esta vulnerabilidade passará para “Em correção” e o responsável será avisado.","Iniciar correção","Em correção","Correção iniciada"],
+ done:["Marcar como corrigida?","Confirme só depois de testar a correção. A prioridade deixa de contar no resumo.","Marcar como corrigida","Corrigida","Marcada como corrigida"],
+ reopen:["Reabrir vulnerabilidade?","Ela volta para “Aberta” e entra de novo na fila de prioridades.","Reabrir","Aberta","Vulnerabilidade reaberta"]};
+function ask(k){pending=k;const a=ACT[k];$("#cTitle").textContent=a[0];$("#cText").textContent=a[1];$("#cYes").textContent=a[2];$("#confirm").showModal();$("#cNo").focus()}
+$("#cNo").onclick=()=>$("#confirm").close();
+$("#cYes").onclick=()=>{const a=ACT[pending];current.status=a[3];$("#confirm").close();toast(a[4]+": "+current.nome);render();openD(current.id)};
+let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),3200)}
+
+["input","change"].forEach(e=>{$("#q").addEventListener(e,()=>!loading&&!error&&render());$("#fSev").addEventListener(e,()=>!loading&&!error&&render());$("#fSt").addEventListener(e,()=>!loading&&!error&&render())});
+$("#clear").onclick=clearF;
+$("#scrim").onclick=closeD;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#drawer").classList.contains("on")&&!$("#confirm").open)closeD()});
+$("#simErr").onclick=()=>{window.__forceErr=true;load(false)};
+load(true);
+</script>
+</body>
+</html>
