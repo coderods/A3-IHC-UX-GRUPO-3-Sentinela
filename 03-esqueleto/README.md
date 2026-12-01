@@ -3,7 +3,7 @@
 Entregável 3 da A3 (IHC & UX 2026.2): wireframes de baixa fidelidade e avaliação inicial do **Sentinela**.
 
 - Fluxo e mapa: [`../02-estrutura`](../02-estrutura/)
-- Protótipo navegável (alta fidelidade): [`../src/index.html`](../src/index.html)
+- Protótipo navegável (alta fidelidade): [`src/sentinela-prototipo.html`](src/sentinela-prototipo.html)
 
 > Os wireframes abaixo são esquemas em texto. Se a turma exigir imagem, redesenhe-os no Figma ou no papel seguindo a mesma estrutura e coloque o link ou a foto em [`../evidencias`](../evidencias/).
 
