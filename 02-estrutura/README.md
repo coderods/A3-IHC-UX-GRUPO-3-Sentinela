@@ -84,11 +84,3 @@ flowchart TD
 2. Abre a primeira e lê por que ela é prioridade (exposta na internet, exploração ativa conhecida).
 3. Atribui à equipe responsável e define o prazo.
 4. Inicia a correção e confirma. O status muda para "Em correção" e a lista se atualiza.
-
-## Responsáveis
-
-| Parte | Executor(a) | Revisor(a) | Issue | Commit/PR |
-|---|---|---|---|---|
-| Mapa de navegação | _nome_ | _nome_ | _#_ | _link_ |
-| Fluxo prioritário | _nome_ | _nome_ | _#_ | _link_ |
-| Cenário de uso | _nome_ | _nome_ | _#_ | _link_ |
