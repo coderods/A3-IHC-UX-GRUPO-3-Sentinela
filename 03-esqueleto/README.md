@@ -120,7 +120,7 @@ Prazo inválido (dentro de W2)
 
 ### Avaliação heurística (Nielsen)
 
-Feita pelo grupo sobre o protótipo. _Revisar e acrescentar o que os outros integrantes encontrarem._
+Feita pelo grupo sobre o protótipo. 
 
 | Heurística | Resultado | Observação |
 |---|---|---|
