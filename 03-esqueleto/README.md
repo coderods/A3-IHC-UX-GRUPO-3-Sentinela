@@ -135,30 +135,3 @@ Feita pelo grupo sobre o protótipo. _Revisar e acrescentar o que os outros inte
 | Estética e design minimalista | Atende | Foco em prioridade, gravidade e status |
 | Ajuda a reconhecer e corrigir erros | Atende | Mensagens dizem o que houve e como resolver |
 | Ajuda e documentação | **Falha** | Não explica o que significa a nota de 0 a 100 fora do detalhe |
-
-### 2. Teste da tarefa
-
-**Tarefa:** "Escolha a vulnerabilidade mais urgente, defina quem vai corrigir e até quando, e inicie a correção."
-**Participantes:** 2 pessoas de fora do grupo, cada uma testando sozinha, sem ajuda.
-
-| Participante | Concluiu? | Tempo | Onde hesitou | Comentário |
-|---|---|---|---|---|
-| P1 | _preencher_ | _preencher_ | _preencher_ | _preencher_ |
-| P2 | _preencher_ | _preencher_ | _preencher_ | _preencher_ |
-
-### 3. Dificuldades e ajustes
-
-| # | Dificuldade | Origem | Ajuste |
-|---|---|---|---|
-| 1 | A nota de prioridade não tem legenda na lista | Heurística | Planejado: legenda curta no cabeçalho da coluna |
-| 2 | Não dá para reordenar a lista | Heurística | Planejado: ordenar por prazo e por status |
-| 3 | _incluir o que aparecer no teste_ | Teste | _preencher_ |
-
-## Responsáveis
-
-| Parte | Executor(a) | Revisor(a) | Issue | Commit/PR |
-|---|---|---|---|---|
-| W1 – Lista | _nome_ | _nome_ | _#_ | _link_ |
-| W2 – Detalhe e atribuição | _nome_ | _nome_ | _#_ | _link_ |
-| W3 e W4 – Confirmação e erros | _nome_ | _nome_ | _#_ | _link_ |
-| Avaliação heurística e teste | _nome_ | _nome_ | _#_ | _link_ |
