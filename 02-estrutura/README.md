@@ -76,8 +76,6 @@ flowchart TD
 
 ## Cenário de uso
 
-> _Substituir pelos nomes e contextos das personas definidas na pasta 01._
-
 **Contexto:** a pessoa abre o Sentinela no início do dia, com várias vulnerabilidades novas.
 
 1. Vê a lista já ordenada, com a mais urgente no topo e a gravidade escrita em texto.
